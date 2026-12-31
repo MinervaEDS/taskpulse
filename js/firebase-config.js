@@ -12,16 +12,16 @@
 ------------------------------------------------------------------- */
 window.MINERVA_CONFIG = {
   firebase: {
-    apiKey: "PASTE_API_KEY",
-    authDomain: "your-project.firebaseapp.com",
-    projectId: "your-project",
-    storageBucket: "your-project.appspot.com",
-    messagingSenderId: "000000000000",
-    appId: "1:000000000000:web:0000000000000000"
+    apiKey: "AIzaSyAlpukM7ZQO7M5j5XTJnmVpK3BNkU23esQ",
+    authDomain: "taskpulse-9fe1c.firebaseapp.com",
+    projectId: "taskpulse-9fe1c",
+    storageBucket: "taskpulse-9fe1c.firebasestorage.app",
+    messagingSenderId: "562288594788",
+    appId: "1:562288594788:web:b91b1094d7c8a15ff03471"
   },
   adminEmails: [
-    "admin@example.com"
+    "admin@minervaeds.com", "madhu@minervaeds.com"
   ],
   enableGoogle: true,
-  siteName: "Minerva Pipeline"
+  siteName: "TaskPulse"
 };
