@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minerva Pipeline</title>
+<meta name="description" content="A team pipeline dashboard for Minerva staff with goals, task boards, time tracking, approvals, calendars, review prep, agreed hours, and efficiency, accuracy and productivity scores.">
+<meta name="robots" content="noindex">
+<link rel="preload" href="fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/sora-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/auth.css">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('mpTheme')||'light';}catch(_){document.documentElement.dataset.theme='light';}</script>
+</head>
+<body>
+<div class="topbar"><div class="in" id="nav"><span class="brand">Minerva Pipeline</span></div></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><symbol id="hz" viewBox="0 -4 44 40"><path d="M7.4 11.4C3.2 12 1.4 17 1 25.5c1.5-2.4 2.8-5.6 4.4-7.4-.3 3.6.3 7.2 1.8 9.8-.3-5 .4-9.4 2.4-12.6z"/><path d="M7.4 11.4C3.2 12 1.4 17 1 25.5c1.5-2.4 2.8-5.6 4.4-7.4-.3 3.6.3 7.2 1.8 9.8-.3-5 .4-9.4 2.4-12.6z" fill="#000" fill-opacity=".35"/><ellipse cx="17.5" cy="15" rx="11" ry="5.8"/><path d="M21.5 11.5C23.5 6.5 26.5 3 30.6 1.2L33.2 2l5.4 5.4c1.2 1.2.6 3.4-1.2 3.2l-3.8-1.2c-2.2 1.2-3.6 4-4.6 7.6z"/><path d="M30.4 1.8 30.6-2.8 32.4 1.2z"/><path d="M31.8 2.2 33.2-2.2 34 2.6z"/><path d="M31.4 1C27.2 2.2 24 6 21.6 11.4l2.6 1.4c1.6-4.6 4-7.8 7.6-10.2z" fill="#000" fill-opacity=".38"/><path d="M32.6 1.6c.6 1.4.4 2.6-.4 3.4l-.8-2.6z" fill="#000" fill-opacity=".38"/><circle cx="34.6" cy="4.6" r=".85" fill="#fff"/><rect x="8" y="18" width="2.2" height="15" rx="1"/><rect x="11.6" y="18.5" width="2.2" height="14.5" rx="1"/><rect x="23.6" y="18.5" width="2.2" height="14.5" rx="1"/><rect x="26.8" y="18" width="2.2" height="15" rx="1"/><path d="M8 31.4h2.2V33H8zm3.6 0h2.2V33h-2.2zm12 0h2.2V33h-2.2zm3.2 0H29V33h-2.2z" fill="#000" fill-opacity=".45"/></symbol><symbol id="hzr" viewBox="0 -4 44 40"><path d="M7.4 11.4C3.2 12 1.4 17 1 25.5c1.5-2.4 2.8-5.6 4.4-7.4-.3 3.6.3 7.2 1.8 9.8-.3-5 .4-9.4 2.4-12.6z"/><path d="M7.4 11.4C3.2 12 1.4 17 1 25.5c1.5-2.4 2.8-5.6 4.4-7.4-.3 3.6.3 7.2 1.8 9.8-.3-5 .4-9.4 2.4-12.6z" fill="#000" fill-opacity=".35"/><ellipse cx="17.5" cy="15" rx="11" ry="5.8"/><path d="M21.5 11.5C23.5 6.5 26.5 3 30.6 1.2L33.2 2l5.4 5.4c1.2 1.2.6 3.4-1.2 3.2l-3.8-1.2c-2.2 1.2-3.6 4-4.6 7.6z"/><path d="M30.4 1.8 30.6-2.8 32.4 1.2z"/><path d="M31.8 2.2 33.2-2.2 34 2.6z"/><path d="M31.4 1C27.2 2.2 24 6 21.6 11.4l2.6 1.4c1.6-4.6 4-7.8 7.6-10.2z" fill="#000" fill-opacity=".38"/><path d="M32.6 1.6c.6 1.4.4 2.6-.4 3.4l-.8-2.6z" fill="#000" fill-opacity=".38"/><circle cx="34.6" cy="4.6" r=".85" fill="#fff"/><rect x="8" y="18" width="2.2" height="14" rx="1" transform="rotate(50 9.1 18.5)"/><rect x="11.6" y="18.5" width="2.2" height="14" rx="1" transform="rotate(30 12.7 19)"/><rect x="23.6" y="18.5" width="2.2" height="14" rx="1" transform="rotate(-32 24.7 19)"/><rect x="26.8" y="18" width="2.2" height="14" rx="1" transform="rotate(-55 27.9 18.5)"/></symbol><symbol id="pp" viewBox="0 0 20 40"><circle cx="10" cy="6.2" r="4.6"/><path d="M4 13.6c0-1.8 1.4-3 3.2-3h5.6c1.8 0 3.2 1.2 3.2 3V27H4z"/><rect x="5" y="26" width="4" height="13.5" rx="1.6"/><rect x="11" y="26" width="4" height="13.5" rx="1.6"/><path d="M15.2 12.6 18.4 9.2 16.9 6.6l-1.5.5.6 1.9-2.4 2.6z"/><rect x="14" y="3.2" width="2.6" height="5.2" rx=".8" fill="#000" fill-opacity=".55"/></symbol></defs></svg>
+<div class="wrap" id="app"><div class="banner" style="margin-top:20px">Loading…</div></div>
+<script src="js/vendor/firebase-app-compat.js"></script>
+<script src="js/vendor/firebase-auth-compat.js"></script>
+<script src="js/vendor/firebase-firestore-compat.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/backend.js"></script>
+<!-- js/app.js (the dashboard) is loaded by backend.js once someone is signed in. -->
+</body>
+</html>

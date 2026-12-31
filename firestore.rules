@@ -1,0 +1,135 @@
+rules_version = '2';
+// Minerva Pipeline: who can read and change what.
+// Paste this into Firebase console → Firestore Database → Rules, then Publish.
+//
+// Roles
+//   admin     – email listed in adminEmails() below, or added on the Setup page (config/admins).
+//               Sees and edits everything.
+//   approved  – an employee whose link request an admin confirmed (people/{uid} exists).
+//               Sees shared team data and their OWN board, time log, reviews and hours only.
+//   member    – signed in, email verified, not blocked, and (if Setup limits sign-ups to company
+//               email domains) using one of those domains. Not confirmed yet: can only see the
+//               roster to pick their name, send a link request, and read their own hours.
+// Nobody who isn't signed in can read or write anything except the list of allowed email domains.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ⚠️ The site's starting admins. Keep this the same as adminEmails in js/firebase-config.js
+    // (lowercase). More admins can be added later on the Setup page without editing this file.
+    function adminEmails() {
+      return ['admin@example.com'];
+    }
+
+    function signedIn() { return request.auth != null; }
+    function email() { return request.auth.token.email.lower(); }
+    function verified() { return signedIn() && request.auth.token.email_verified == true && request.auth.token.email != null; }
+    function cfg(id) { return /databases/$(database)/documents/config/$(id); }
+    function extraAdmins() {
+      return exists(cfg('admins')) ? get(cfg('admins')).data.get('emails', []) : [];
+    }
+    function isAdmin() { return verified() && (email() in adminEmails() || email() in extraAdmins()); }
+    function blocked() { return exists(/databases/$(database)/documents/blocked/$(request.auth.uid)); }
+    function domainOk() {
+      return !exists(cfg('access'))
+        || get(cfg('access')).data.get('domains', []).size() == 0
+        || get(cfg('access')).data.get('domains', []).hasAny([email().split('@')[1]]);
+    }
+    function member() { return verified() && (isAdmin() || (!blocked() && domainOk())); }
+    function isSelf(uid) { return member() && request.auth.uid == uid; }
+    function approved() {
+      return isAdmin() || (member() && exists(/databases/$(database)/documents/people/$(request.auth.uid)));
+    }
+    function approvedSelf(uid) { return request.auth != null && request.auth.uid == uid && approved(); }
+
+    // Admins can read and write everything.
+    match /{document=**} {
+      allow read, write: if isAdmin();
+    }
+
+    // Each person's name and email (admins use it to tell who is asking to be linked, and for email alerts).
+    match /profiles/{uid} {
+      allow read, delete: if isSelf(uid);
+      allow create, update: if isSelf(uid) && request.resource.data.email == email();
+    }
+
+    // Team roster, projects, goal codes, settings, templates, hub, admins, alerts: members can read.
+    match /config/{doc} {
+      allow read: if member();
+    }
+    // The allowed email domains are shown on the sign-up screen, before anyone is signed in.
+    match /config/access {
+      allow read: if true;
+    }
+
+    // "This is me" link requests.
+    match /claims/{uid} {
+      allow read, write: if isSelf(uid);
+    }
+
+    // Invitations (written by admins). The invited person can read their own.
+    match /invites/{inviteEmail} {
+      allow read: if member() && inviteEmail == email();
+    }
+
+    // Owner's shared board.
+    match /board/{id} {
+      allow read: if approved();
+    }
+
+    // A person's own record. The top document is created by an admin when they confirm the link,
+    // and deleted by an admin to take access away.
+    match /people/{uid} {
+      allow read: if approvedSelf(uid);
+      match /{rest=**} {
+        allow read, write: if approvedSelf(uid);
+      }
+    }
+
+    match /review/{uid} { allow read: if approvedSelf(uid); }
+    match /tasks/{uid}  { allow read: if approvedSelf(uid); }
+    match /hours/{uid}  { allow read: if isSelf(uid); }
+
+    // Availability, given tasks and asks: the team can read, each person writes their own.
+    match /availability/{uid} {
+      allow read: if approved();
+      allow write: if approvedSelf(uid);
+    }
+
+    match /assistants/{uid} {
+      allow read: if approved();
+      allow write: if approvedSelf(uid);
+    }
+
+    match /vatasks/{uid} {
+      allow read, write: if approvedSelf(uid);
+    }
+
+    // Profile photos, stored as small pictures (under about 150 KB each).
+    match /photos/{uid} {
+      allow read: if approved();
+      allow write: if approvedSelf(uid)
+        && request.resource.data.keys().hasOnly(['src', 'at'])
+        && request.resource.data.src is string
+        && request.resource.data.src.size() < 200000
+        && request.resource.data.src.matches('^data:image/(jpeg|png|webp);base64,.*');
+      allow delete: if approvedSelf(uid);
+    }
+
+    // Short save locks, so two people saving the same shared item take turns.
+    match /locks/{id} {
+      allow read, write: if approved();
+    }
+
+    // Email alerts, sent by the Firebase "Trigger Email" extension (optional).
+    // Employees can only send to admins; nobody but admins can read the queue.
+    match /mail/{id} {
+      allow create: if member()
+        && request.resource.data.to is list
+        && request.resource.data.to.size() > 0
+        && request.resource.data.to.size() <= 10
+        && request.resource.data.to.hasOnly(adminEmails().concat(extraAdmins()));
+    }
+
+    // blocked, tasksByKey, plan, sync and photos written for others: admin-only (first rule).
+  }
+}
